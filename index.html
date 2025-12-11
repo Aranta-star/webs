@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CreamScuits | The Ultimate Ice Cream Cookie Sandwich</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root { --color-terra: #ff6f61; --color-cream: #ffeadb; --color-dark: #2d3436; }
+        body { font-family: 'Poppins', sans-serif; background-color: #fdfbf7; }
+
+        .text-terra { color: var(--color-terra); }
+        .bg-terra { background-color: var(--color-terra); }
+        .btn-terra { background-color: var(--color-terra); color: white; transition: all 0.3s ease; }
+        .btn-terra:hover { background-color: #e85a4f; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255, 111, 97, 0.3); }
+        .btn-terra:disabled { background-color: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+        .hero-section { background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1563805042-7684c019e1cb?q=80&w=1600&auto=format&fit=crop'); background-size: cover; background-position: center; }
+        .hidden-section { display: none !important; }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #ffcfb0; border-radius: 4px; }
+        
+        /* Animasi */
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .modal-enter { animation: fadeIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased flex flex-col min-h-screen">
+
+    <div id="view-login" class="fixed inset-0 z-[100] bg-black/80 flex items-center justify-center hidden-section">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md relative modal-enter">
+            <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-gray-400 hover:text-red-500"><i data-lucide="x"></i></button>
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Masuk Sistem</h2>
+                <div class="bg-orange-50 text-orange-800 text-xs p-3 mt-4 rounded-lg text-left border border-orange-200">
+                    <p class="font-bold mb-1">Akun Demo (Standalone):</p>
+                    <ul class="list-disc ml-4 space-y-1">
+                        <li>Customer: <strong>user / user</strong></li>
+                        <li>Admin: <strong>admin / admin</strong></li>
+                        <li>Staff: <strong>staff / staff</strong></li>
+                    </ul>
+                </div>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <input type="text" id="login-user" class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-orange-300 outline-none" placeholder="Username">
+                <input type="password" id="login-pass" class="w-full border p-3 rounded-lg focus:ring-2 focus:ring-orange-300 outline-none" placeholder="Password">
+                <button type="submit" class="w-full btn-terra py-3 rounded-lg font-bold">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="view-admin" class="hidden-section min-h-screen bg-gray-100 flex">
+        <aside class="w-64 bg-gray-900 text-white p-5 fixed h-full flex flex-col z-50">
+            <h2 class="text-2xl font-bold mb-8">Admin<span class="text-terra">Panel</span></h2>
+            <nav class="flex-1 space-y-2">
+                <button onclick="switchAdminTab('products')" id="admin-tab-products" class="block p-3 bg-gray-800 rounded w-full text-left">Manajemen Produk</button>
+                <button onclick="switchAdminTab('reports')" id="admin-tab-reports" class="block p-3 hover:bg-gray-800 rounded w-full text-left">Laporan Harian</button>
+            </nav>
+            <button onclick="logout()" class="p-3 hover:bg-red-600 rounded flex gap-2 w-full mt-auto"><i data-lucide="log-out"></i> Logout</button>
+        </aside>
+        <main class="ml-64 p-10 w-full">
+            
+            <div id="admin-view-products">
+                <h1 class="text-3xl font-bold mb-6">Kelola Produk & Stok</h1>
+                <div class="bg-white p-6 rounded-xl shadow-md mb-8">
+                    <h3 class="font-bold mb-4 text-lg">Tambah Produk Baru</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="text" id="admin-prod-name" placeholder="Nama Produk" class="border p-2 rounded">
+                        <input type="number" id="admin-prod-price" placeholder="Harga (Rp)" class="border p-2 rounded">
+                        <input type="number" id="admin-prod-stock" placeholder="Stok Awal" class="border p-2 rounded">
+                        <input type="text" id="admin-prod-img" placeholder="URL Gambar" class="border p-2 rounded">
+                        <textarea id="admin-prod-desc" placeholder="Deskripsi Singkat" class="border p-2 rounded col-span-2"></textarea>
+                    </div>
+                    <button onclick="adminAddProduct()" class="mt-4 bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 font-bold">Simpan Produk</button>
+                </div>
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-800 text-white">
+                            <tr>
+                                <th class="p-4">Produk</th>
+                                <th class="p-4">Harga</th>
+                                <th class="p-4">Stok (Edit)</th>
+                                <th class="p-4">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-product-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="admin-view-reports" class="hidden-section">
+                <h1 class="text-3xl font-bold mb-6">Laporan Harian Staff</h1>
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-terra text-white">
+                            <tr>
+                                <th class="p-4">Tanggal</th>
+                                <th class="p-4">Staff</th>
+                                <th class="p-4">Penjualan (Rp)</th>
+                                <th class="p-4">Total Order</th>
+                                <th class="p-4">Catatan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-reports-table"></tbody>
+                    </table>
+                    <p id="no-reports-msg" class="text-center p-8 text-gray-400 hidden">Belum ada laporan harian yang dikirim.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="view-staff" class="hidden-section min-h-screen bg-gray-50">
+        <header class="bg-white shadow p-4 flex justify-between items-center sticky top-0 z-40">
+            <div class="flex items-center gap-4">
+                <h1 class="text-xl font-bold text-gray-800">Staff Portal</h1>
+                <div class="flex bg-gray-100 rounded-lg p-1">
+                    <button onclick="switchStaffTab('orders')" id="tab-orders" class="px-4 py-1 rounded-md text-sm font-medium bg-white shadow-sm transition-all">Pesanan</button>
+                    <button onclick="switchStaffTab('stock')" id="tab-stock" class="px-4 py-1 rounded-md text-sm font-medium text-gray-500 hover:text-gray-900 transition-all">Stok</button>
+                    <button onclick="switchStaffTab('reports')" id="tab-reports" class="px-4 py-1 rounded-md text-sm font-medium text-gray-500 hover:text-gray-900 transition-all">Laporan Harian</button>
+                </div>
+            </div>
+            <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded text-sm hover:bg-red-600">Logout</button>
+        </header>
+        <div class="container mx-auto p-6">
+            
+            <div id="staff-view-orders">
+                <h2 class="text-xl font-bold mb-4 text-gray-800">Manajemen Pesanan Masuk</h2>
+                <div class="bg-white rounded-lg shadow overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-terra text-white">
+                            <tr>
+                                <th class="p-4">No. Order</th>
+                                <th class="p-4">Customer</th>
+                                <th class="p-4">Detail Item</th>
+                                <th class="p-4">Total</th>
+                                <th class="p-4">Status</th>
+                                <th class="p-4">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staff-order-table"></tbody>
+                    </table>
+                    <p id="no-orders-msg" class="text-center p-8 text-gray-400 hidden">Belum ada pesanan masuk.</p>
+                </div>
+            </div>
+
+            <div id="staff-view-stock" class="hidden-section">
+                <h2 class="text-xl font-bold mb-4 text-gray-800">Update Stok Harian</h2>
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="staff-stock-grid"></div>
+                </div>
+            </div>
+
+            <div id="staff-view-reports" class="hidden-section">
+                <h2 class="text-xl font-bold mb-4 text-gray-800">Kirim Laporan Harian</h2>
+                <div class="bg-white rounded-lg shadow p-6 space-y-6">
+                    <div class="bg-blue-50 text-blue-800 p-4 rounded-lg border border-blue-200">
+                        <p class="font-bold mb-1">Total Pesanan & Penjualan Hari Ini:</p>
+                        <p class="text-sm">Total ${orders.filter(o => o.status === 'Selesai').length} pesanan telah diselesaikan. Total penjualan: ${orders.filter(o => o.status === 'Selesai').reduce((sum, o) => sum + o.total, 0).toLocaleString('id-ID', {style: 'currency', currency: 'IDR'})}</p>
+                    </div>
+                    <form onsubmit="submitDailyReport(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Total Penjualan Tunai (Rp)</label>
+                            <input type="number" id="report-cash" required class="w-full px-4 py-2 border rounded-lg focus:ring-terra outline-none" placeholder="Masukkan angka total penjualan harian">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Catatan Harian (Opsional)</label>
+                            <textarea id="report-notes" rows="3" class="w-full px-4 py-2 border rounded-lg focus:ring-terra outline-none" placeholder="Tuliskan masalah stok, feedback pelanggan, dll."></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-terra text-white py-3 rounded-lg font-bold hover:bg-[#e85a4f]">Kirim Laporan ke Admin</button>
+                    </form>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <div id="view-customer" class="flex flex-col min-h-screen">
+        <header class="fixed w-full top-0 z-50 bg-white/90 backdrop-blur-md shadow-sm transition-all duration-300">
+            <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-terra rounded-full flex items-center justify-center text-white font-bold">C</div>
+                    <h1 class="text-2xl font-bold tracking-tight text-gray-900">Cream<span class="text-terra">Scuits</span>.</h1>
+                </div>
+
+                <nav class="hidden md:flex items-center space-x-8 font-medium text-gray-600">
+                    <a href="#home" class="hover:text-terra transition-colors">Beranda</a>
+                    <a href="#products" class="hover:text-terra transition-colors">Menu</a>
+                    <a href="#about" class="hover:text-terra transition-colors">About Us</a>
+                    <button id="nav-auth-btn" onclick="showLoginModal()" class="px-5 py-2 border-2 border-terra text-terra rounded-full font-semibold hover:bg-gray-700 hover:text-white transition-all">
+                        Masuk
+                    </button>
+                </nav>
+
+                <button id="nav-cart-btn" onclick="toggleCart()" class="relative p-2 hover:bg-orange-50 rounded-full transition-colors group hidden-section">
+                    <i data-lucide="shopping-bag" class="w-6 h-6 text-gray-700 group-hover:text-terra"></i>
+                    <span id="cart-badge" class="absolute top-0 right-0 bg-terra text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full opacity-0 transform scale-0 transition-all duration-300">0</span>
+                </button>
+            </div>
+        </header>
+
+        <section id="home" class="hero-section h-screen flex items-center justify-center text-center px-4 pt-16">
+            <div class="max-w-3xl text-white space-y-6 modal-enter">
+                <span class="bg-white/20 backdrop-blur-sm text-white px-4 py-1 rounded-full text-sm font-medium tracking-wide uppercase border border-white/30">Ice Cream Sandwich</span>
+                <h1 class="text-4xl md:text-6xl font-bold leading-tight drop-shadow-lg">Crunchy Biscuit Meets <br/> Creamy Ice Cream</h1>
+                <p class="text-lg md:text-xl text-gray-100 max-w-2xl mx-auto drop-shadow-md">Sensasi dingin es krim dengan biskuit. Perpaduan tekstur crunchy dan dingin yang lumer di mulut.</p>
+                <div class="pt-4">
+                    <a href="#products" class="btn-terra px-8 py-4 rounded-full font-bold text-lg shadow-xl inline-flex items-center gap-2">Pesan Sekarang <i data-lucide="arrow-down" class="w-4 h-4"></i></a>
+                </div>
+            </div>
+        </section>
+
+        <section id="products" class="py-20 container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-gray-900 mb-3">Menu</h2>
+                <div class="w-24 h-1 bg-terra mx-auto rounded-full"></div>
+                <p class="text-gray-500 mt-4 max-w-lg mx-auto">Es krim segar yang dibuat setiap hari, disajikan dengan biskuit pilihan.</p>
+                <p id="guest-warning" class="text-orange-600 font-medium mt-2 text-sm bg-orange-50 inline-block px-3 py-1 rounded-full">(Silakan Login sebagai Customer untuk memesan)</p>
+            </div>
+            <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+        </section>
+
+        <section id="about" class="py-20 bg-orange-50">
+            <div class="container mx-auto px-4 flex flex-col md:flex-row items-center gap-12">
+                <div class="md:w-1/2">
+                    <img src="https://assets.promediateknologi.id/crop/0x0:0x0/750x500/webp/photo/p1/995/2023/08/20/Screenshot_2023-08-20-14-58-56-27_6012fa4d4ddec268fc5c7112cbb265e7-137378374.jpg" alt="Dapur CreamScuits" class="rounded-2xl shadow-xl w-full object-cover h-80 border-4 border-white">
+                </div>
+                <div class="md:w-1/2 space-y-6">
+                    <h2 class="text-3xl font-bold text-gray-900">Tentang <span class="text-terra">Kami</span></h2>
+                    <div class="w-16 h-1 bg-terra rounded-full"></div>
+                    <p class="text-gray-700 leading-relaxed font-light">CreamScuits lahir dari ide sederhana: mengapa harus memilih antara biskuit atau es krim jika bisa mendapatkan keduanya?</p>
+                    <p class="text-gray-700 leading-relaxed font-light">Kami menggabungkan biskuit yang biasa ada di pasaran dengan kelembutan krim buatan sendiri. Setiap gigitan adalah harmoni antara tekstur biskuit dan dinginnya es krim.</p>
+                    <div class="grid grid-cols-2 gap-4 pt-4">
+                        <div class="flex items-center gap-2 text-gray-800"><i data-lucide="check-circle" class="w-5 h-5 text-terra"></i><span class="font-medium text-sm">Creamy Ice Cream</span></div>
+                        <div class="flex items-center gap-2 text-gray-800"><i data-lucide="check-circle" class="w-5 h-5 text-terra"></i><span class="font-medium text-sm">Selection Biscuits</span></div>
+                        <div class="flex items-center gap-2 text-gray-800"><i data-lucide="check-circle" class="w-5 h-5 text-terra"></i><span class="font-medium text-sm">Tanpa Pengawet</span></div>
+                        <div class="flex items-center gap-2 text-gray-800"><i data-lucide="check-circle" class="w-5 h-5 text-terra"></i><span class="font-medium text-sm">Frozen Fresh Daily</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="bg-gray-900 text-white pt-12 pb-8 mt-auto">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col md:flex-row justify-between items-center text-center md:text-left gap-6 mb-8">
+                    <div>
+                        <h4 class="text-2xl font-bold mb-1">Cream<span class="text-terra">Scuits</span>.</h4>
+                        <p class="text-gray-400 text-sm">The Perfect Combination of Crunchy and Creamy.</p>
+                    </div>
+                    <div class="flex gap-6 text-sm text-gray-400">
+                        <a href="#home" class="hover:text-terra transition-colors">Beranda</a>
+                        <a href="#products" class="hover:text-terra transition-colors">Menu</a>
+                        <a href="#about" class="hover:text-terra transition-colors">About Us</a>
+                    </div>
+                </div>
+                <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-gray-500 gap-4">
+                    <p>&copy; 2025 CreamScuits. All Rights Reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <div id="cart-modal" class="fixed inset-0 z-[60] hidden-section">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity" onclick="toggleCart()"></div>
+        <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col modal-enter">
+            <div class="p-5 border-b flex justify-between items-center bg-gray-50">
+                <h3 class="text-xl font-bold flex items-center gap-2"><i data-lucide="shopping-cart" class="w-5 h-5 text-terra"></i> Keranjang Saya</h3>
+                <button onclick="toggleCart()" class="p-2 hover:bg-gray-200 rounded-full text-gray-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+            <div class="p-5 border-t bg-gray-50 space-y-4">
+                <div class="flex justify-between text-lg font-bold text-gray-800"><span>Total</span><span id="cart-total" class="text-terra">Rp 0</span></div>
+                <button id="btn-checkout" onclick="openCheckout()" class="w-full btn-terra py-3.5 rounded-xl font-bold shadow-lg flex justify-center items-center gap-2">Lanjut ke Pembayaran</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="checkout-modal" class="fixed inset-0 z-[70] hidden-section flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeCheckout()"></div>
+        <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl relative modal-enter overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-terra p-6 text-white text-center">
+                <h3 class="text-2xl font-bold">Checkout</h3>
+                <p class="text-orange-100 text-sm mt-1">Lengkapi data pengiriman</p>
+                <button onclick="closeCheckout()" class="absolute top-4 right-4 text-white/80 hover:text-white"><i data-lucide="x"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto">
+                <form id="checkout-form" onsubmit="handleCheckout(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Penerima</label>
+                        <input type="text" id="cust-name" required class="w-full px-4 py-2 border rounded-lg focus:ring-terra outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Alamat Lengkap</label>
+                        <textarea id="cust-address" required class="w-full px-4 py-2 border rounded-lg focus:ring-terra outline-none"></textarea>
+                    </div>
+                    <div class="pt-2 border-t border-dashed">
+                        <label class="block text-sm font-bold text-gray-800 mb-3">Metode Pembayaran</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center p-3 border rounded-xl cursor-pointer hover:bg-orange-50"><input type="radio" name="payment" value="QRIS" checked class="text-terra"><span class="ml-3 text-sm font-semibold">QRIS</span></label>
+                            <label class="flex items-center p-3 border rounded-xl cursor-pointer hover:bg-orange-50"><input type="radio" name="payment" value="COD" class="text-terra"><span class="ml-3 text-sm font-semibold">COD (Bayar di Tempat)</span></label>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full btn-terra py-3 rounded-xl font-bold shadow-md mt-4">Konfirmasi Pesanan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. DATA (STANDALONE) ---
+        let products = [
+            { id: 1, name: "Cookies & Cream", price: 4000, stock: 15, desc: "Varian andalan yang memadukan renyahnya biskuit oreo dengan kelembutan susu vanila.", image: "https://blue.kumparan.com/image/upload/fl_progressive,fl_lossy,c_fill,f_auto,q_auto:best,w_640/v1544181877/c3p0mdt3ztqmwhxzcuf6.png" },
+            { id: 2, name: "Milky Biscuit Original", price: 4000, stock: 8, desc: "Perpaduan klasik biskuit pilihan dengan susu murni, menciptakan rasa nostalgik yang disukai semua kalangan.", image: "https://img-global.cpcdn.com/recipes/58d072f22d650536/300x426cq80/regal-ice-cream-4-bahan-saja-no-mixer-foto-resep-utama.webp" },
+            { id: 3, name: "Red Velvet Cheesecake", price: 6000, stock: 5, desc: "Perpaduan kakao ringan dan krim keju.", image: "https://www.foodandwine.com/thmb/LEfCtofr91CpVUmfZYXdJ7Iv6ZA=/750x0/filters:no_upscale():max_bytes(150000):strip_icc():format(webp)/Red-Velvet-Ice-Cream-Sandwiches-FT-RECIPE-0424-8828ad9537b84c388f9afdf555231046.jpeg" },
+            { id: 4, name: "Matcha Uji Freeze", price: 5000, stock: 10, desc: "Es krim green tea autentik Jepang dengan biskuit matcha.", image: "https://static.republika.co.id/uploads/images/inpicture_slide/salah-satu-menu-sederhana-yang-bisa-dipraktikkan-adalah-matcha_200504144023-216.jpg" },
+            { id: 5, name: "Stroberi Ceria", price: 5000, stock: 5, desc: "Varian buah untuk opsi rasa yang lebih segar.", image: "https://thumb.viva.co.id/media/frontend/thumbs3/2018/06/18/5b275c10bc26d-es-krim-biskuit-pisang-stroberi_1265_711.webp"},
+            { id: 6, name: "Lotus Biscoff Swirl", price: 7000, stock: 12, desc: "Es krim karamel biscoff di antara biskuit speculoos.", image: "https://teakandthyme.com/wp-content/uploads/2023/08/biscoff-ice-cream-sandwiches-DSC_5410-1600.jpg"}
+        ];  
+
+        let cart = [];
+        let orders = [];
+        let dailyReports = []; // DATA BARU UNTUK LAPORAN HARIAN
+        let tempQty = {};
+        let currentRole = 'guest';
+
+        // --- 2. AUTH & NAVIGATION ---
+        function showLoginModal() {
+            if (currentRole === 'customer') logout();
+            else document.getElementById('view-login').classList.remove('hidden-section');
+        }
+        function closeLoginModal() { document.getElementById('view-login').classList.add('hidden-section'); }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('login-user').value;
+            const p = document.getElementById('login-pass').value;
+            closeLoginModal();
+
+            if(u === 'admin' && p === 'admin') setRole('admin');
+            else if(u === 'staff' && p === 'staff') setRole('staff');
+            else if(u === 'user' && p === 'user') { alert("Login Berhasil! Selamat Belanja."); setRole('customer'); }
+            else { alert("Login Gagal! Cek contekan akun di modal login."); showLoginModal(); }
+            e.target.reset();
+        }
+
+        function logout() {
+            if(confirm("Yakin ingin keluar?")) {
+                setRole('guest');
+                alert("Anda telah logout.");
+            }
+        }
+
+        function setRole(role) {
+            currentRole = role;
+            // Hide all main views
+            ['view-customer', 'view-admin', 'view-staff'].forEach(id => document.getElementById(id).classList.add('hidden-section'));
+            
+            const authBtn = document.getElementById('nav-auth-btn');
+            const cartBtn = document.getElementById('nav-cart-btn');
+            const guestWarn = document.getElementById('guest-warning');
+
+            if(role === 'admin') {
+                document.getElementById('view-admin').classList.remove('hidden-section');
+                switchAdminTab('products'); // Default ke produk
+            } else if (role === 'staff') {
+                document.getElementById('view-staff').classList.remove('hidden-section');
+                switchStaffTab('orders');
+            } else {
+                // Customer or Guest
+                document.getElementById('view-customer').classList.remove('hidden-section');
+                renderProducts();
+                
+                if(role === 'customer') {
+                    authBtn.innerText = "Logout";
+                    authBtn.classList.replace('text-terra', 'text-gray-500');
+                    authBtn.classList.replace('border-terra', 'border-gray-300');
+                    cartBtn.classList.remove('hidden-section');
+                    guestWarn.classList.add('hidden-section');
+                } else { // Guest
+                    authBtn.innerText = "Masuk";
+                    authBtn.classList.replace('text-gray-500', 'text-terra');
+                    authBtn.classList.replace('border-gray-300', 'border-terra');
+                    cartBtn.classList.add('hidden-section');
+                    guestWarn.classList.remove('hidden-section');
+                }
+            }
+        }
+
+        // --- 3. CUSTOMER LOGIC (Tidak diubah) ---
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = products.map(p => {
+                const isSoldOut = p.stock <= 0;
+                if (!tempQty[p.id]) tempQty[p.id] = 1;
+
+                let actionArea = '';
+                if (currentRole === 'customer') {
+                    if (isSoldOut) {
+                        actionArea = `<button disabled class="w-full bg-gray-300 text-white px-4 py-2 rounded text-sm cursor-not-allowed font-bold">Stok Habis</button>`;
+                    } else {
+                        actionArea = `
+                        <div class="flex items-center justify-between w-full gap-3">
+                            <div class="flex items-center bg-gray-50 rounded-lg border border-gray-200">
+                                <button onclick="adjustQty(${p.id}, -1)" class="w-8 h-8 flex items-center justify-center hover:text-terra font-bold">-</button>
+                                <span id="qty-display-${p.id}" class="w-8 text-center text-sm font-bold">${tempQty[p.id]}</span>
+                                <button onclick="adjustQty(${p.id}, 1)" class="w-8 h-8 flex items-center justify-center hover:text-terra font-bold">+</button>
+                            </div>
+                            <button onclick="addToCart(${p.id})" class="flex-1 btn-terra px-4 py-2 rounded-lg font-bold text-sm shadow-md flex items-center justify-center gap-2">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Add
+                            </button>
+                        </div>`;
+                    }
+                } else {
+                    actionArea = `<button onclick="alert('Silakan login!'); showLoginModal();" class="w-full border-2 border-terra text-terra px-4 py-2 rounded-lg hover:bg-gray-700 hover:text-white transition font-bold text-sm">Login to Buy</button>`;
+                }
+
+                return `
+                <div class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 overflow-hidden group flex flex-col h-full">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="${p.image}" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500 ${isSoldOut ? 'grayscale' : ''}">
+                        ${isSoldOut ? '<div class="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold">SOLD OUT</div>' : ''}
+                        <div class="absolute top-3 right-3 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-gray-700 shadow-sm flex items-center gap-1">Stok: ${p.stock}</div>
+                    </div>
+                    <div class="p-5 flex flex-col flex-1">
+                        <h3 class="font-bold text-lg text-gray-900 mb-1">${p.name}</h3>
+                        <p class="text-gray-500 text-sm mb-4 line-clamp-2">${p.desc}</p>
+                        <div class="mt-auto">
+                            <div class="mb-4"><span class="text-terra font-bold text-lg">Rp ${p.price.toLocaleString('id-ID')}</span></div>
+                            ${actionArea}
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function adjustQty(id, change) {
+            const product = products.find(p => p.id === id);
+            let newQty = (tempQty[id] || 1) + change;
+            if (newQty < 1) newQty = 1;
+            if (newQty > product.stock) { alert("Stok mentok!"); newQty = product.stock; }
+            tempQty[id] = newQty;
+            document.getElementById(`qty-display-${id}`).innerText = newQty;
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const cartItem = cart.find(c => c.id === id);
+            const qtyToAdd = tempQty[id] || 1;
+            const currentCartQty = cartItem ? cartItem.qty : 0;
+
+            if (currentCartQty + qtyToAdd > product.stock) return alert("Stok tidak mencukupi!");
+
+            if(cartItem) cartItem.qty += qtyToAdd;
+            else cart.push({...product, qty: qtyToAdd});
+
+            tempQty[id] = 1; // Reset
+            document.getElementById(`qty-display-${id}`).innerText = 1;
+            updateCartUI();
+            toggleCart(); // Buka cart feedback
+        }
+
+        function updateCartUI() {
+            const list = document.getElementById('cart-items');
+            const badge = document.getElementById('cart-badge');
+            const totalEl = document.getElementById('cart-total');
+            const btnCheck = document.getElementById('btn-checkout');
+
+            const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+            badge.innerText = totalQty;
+            badge.classList.toggle('opacity-0', totalQty === 0);
+            badge.classList.toggle('scale-0', totalQty === 0);
+
+            if(cart.length === 0) {
+                list.innerHTML = `<div class="text-center text-gray-400 py-10"><i data-lucide="shopping-bag" class="w-12 h-12 mx-auto mb-2 opacity-20"></i><p>Keranjang kosong</p></div>`;
+                btnCheck.disabled = true;
+                btnCheck.classList.add('opacity-50');
+            } else {
+                btnCheck.disabled = false;
+                btnCheck.classList.remove('opacity-50');
+                list.innerHTML = cart.map((item, idx) => `
+                    <div class="flex gap-3 items-center bg-white p-3 rounded-xl border border-gray-100">
+                        <img src="${item.image}" class="w-14 h-14 rounded-lg object-cover">
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm text-gray-800">${item.name}</h4>
+                            <p class="text-terra text-xs font-bold">Rp ${(item.price * item.qty).toLocaleString()}</p>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm bg-gray-50 rounded p-1">
+                            <span class="font-bold px-2">${item.qty}x</span>
+                        </div>
+                        <button onclick="cart.splice(${idx}, 1); updateCartUI()" class="text-gray-400 hover:text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                `).join('');
+            }
+            const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+            totalEl.innerText = "Rp " + total.toLocaleString();
+            lucide.createIcons();
+        }
+
+        function toggleCart() {
+            if(currentRole !== 'customer') return;
+            document.getElementById('cart-modal').classList.toggle('hidden-section');
+        }
+
+        function openCheckout() {
+            toggleCart();
+            document.getElementById('checkout-modal').classList.remove('hidden-section');
+        }
+        function closeCheckout() { document.getElementById('checkout-modal').classList.add('hidden-section'); }
+
+        function handleCheckout(e) {
+            e.preventDefault();
+            const name = document.getElementById('cust-name').value;
+            const address = document.getElementById('cust-address').value;
+            const payment = document.querySelector('input[name="payment"]:checked').value;
+
+            // Reduce Stock
+            cart.forEach(cItem => {
+                const product = products.find(p => p.id === cItem.id);
+                if(product) product.stock -= cItem.qty;
+            });
+
+            const newOrder = {
+                id: "ORD-" + Math.floor(1000 + Math.random() * 9000),
+                customer: name,
+                address: address,
+                payment: payment,
+                items: cart.map(c => `${c.name} (${c.qty})`).join(', '),
+                total: cart.reduce((s, i) => s + (i.price * i.qty), 0),
+                status: "Pending"
+            };
+
+            orders.push(newOrder);
+            alert(`Terima kasih ${name}! Pesanan ${newOrder.id} berhasil dibuat.`);
+            
+            cart = [];
+            updateCartUI();
+            closeCheckout();
+            renderProducts(); // Refresh stok di tampilan
+        }
+
+        // --- 4. ADMIN & STAFF LOGIC ---
+        
+        // ADMIN TAB SWITCHER
+function switchAdminTab(tab) {
+    // Memastikan hanya satu div konten yang terlihat
+    document.getElementById('admin-view-products').classList.toggle('hidden-section', tab !== 'products');
+    document.getElementById('admin-view-reports').classList.toggle('hidden-section', tab !== 'reports');
+    
+    // Mengatur gaya (styling) tombol navigasi
+    document.getElementById('admin-tab-products').classList.toggle('bg-gray-800', tab === 'products');
+    document.getElementById('admin-tab-products').classList.toggle('hover:bg-gray-800', tab !== 'products');
+
+    document.getElementById('admin-tab-reports').classList.toggle('bg-gray-800', tab === 'reports');
+    document.getElementById('admin-tab-reports').classList.toggle('hover:bg-gray-800', tab !== 'reports');
+
+    // Memanggil fungsi render yang sesuai
+    if(tab === 'reports') renderAdminReports();
+    if(tab === 'products') renderAdminTable();
+}
+
+
+function renderAdminTable() {
+    const tbody = document.getElementById('admin-product-table');
+    tbody.innerHTML = products.map((p, idx) => `
+        <tr class="border-b hover:bg-gray-50">
+            <td class="p-4"><div class="font-bold">${p.name}</div><div class="text-xs text-gray-500">ID: ${p.id}</div></td>
+            <td class="p-4">Rp ${p.price.toLocaleString()}</td>
+            <td class="p-4 flex gap-2"><input type="number" id="adm-stock-${idx}" value="${p.stock}" class="w-16 border rounded text-center"><button onclick="products[${idx}].stock = parseInt(document.getElementById('adm-stock-${idx}').value); alert('Stok Update!'); renderAdminTable();" class="bg-blue-600 text-white px-2 rounded text-xs">Save</button></td>
+            <td class="p-4"><button onclick="if(confirm('Hapus?')) { products.splice(${idx},1); renderAdminTable(); }" class="text-red-500"><i data-lucide="trash-2" class="w-5 h-5"></i></button></td>
+        </tr>
+    `).join('');
+    lucide.createIcons();
+}
+
+function adminAddProduct() {
+    const name = document.getElementById('admin-prod-name').value;
+    const price = document.getElementById('admin-prod-price').value;
+    const stock = document.getElementById('admin-prod-stock').value;
+    const img = document.getElementById('admin-prod-img').value;
+    const desc = document.getElementById('admin-prod-desc').value;
+    if(!name || !price) return alert("Data kurang lengkap");
+    
+    products.push({ id: Date.now(), name, price: parseInt(price), stock: parseInt(stock), desc, image: img || "https://via.placeholder.com/400" });
+    alert("Produk ditambahkan");
+    renderAdminTable();
+}
+
+// FUNGSI BARU UNTUK ADMIN MELIHAT LAPORAN
+function renderAdminReports() {
+    const tbody = document.getElementById('admin-reports-table');
+    const msg = document.getElementById('no-reports-msg');
+
+    if (dailyReports.length === 0) {
+        tbody.innerHTML = '';
+        msg.classList.remove('hidden');
+        return;
+    }
+    msg.classList.add('hidden');
+    
+    tbody.innerHTML = dailyReports.map(r => `
+        <tr class="border-b hover:bg-gray-50 text-sm">
+            <td class="p-4">${r.date}</td>
+            <td class="p-4">${r.staff}</td>
+            <td class="p-4 font-bold text-green-700">Rp ${r.sales.toLocaleString('id-ID')}</td>
+            <td class="p-4">${r.orderCount}</td>
+            <td class="p-4 text-gray-600">${r.notes || 'Tidak ada catatan.'}</td>
+        </tr>
+    `).join('');
+}
+
+// STAFF TAB SWITCHER
+function switchStaffTab(tab) {
+    // Memastikan hanya satu div konten yang terlihat
+    document.getElementById('staff-view-orders').classList.toggle('hidden-section', tab !== 'orders');
+    document.getElementById('staff-view-stock').classList.toggle('hidden-section', tab !== 'stock');
+    document.getElementById('staff-view-reports').classList.toggle('hidden-section', tab !== 'reports'); // BARU
+
+    // Mengatur gaya (styling) tombol navigasi
+    document.getElementById('tab-orders').className = tab === 'orders' ? "px-4 py-1 rounded-md text-sm font-medium bg-white shadow-sm text-gray-900" : "px-4 py-1 rounded-md text-sm font-medium text-gray-500 hover:text-gray-900 transition-all";
+    document.getElementById('tab-stock').className = tab === 'stock' ? "px-4 py-1 rounded-md text-sm font-medium bg-white shadow-sm text-gray-900" : "px-4 py-1 rounded-md text-sm font-medium text-gray-500 hover:text-gray-900 transition-all";
+    document.getElementById('tab-reports').className = tab === 'reports' ? "px-4 py-1 rounded-md text-sm font-medium bg-white shadow-sm text-gray-900" : "px-4 py-1 rounded-md text-sm font-medium text-gray-500 hover:text-gray-900 transition-all"; // BARU
+    
+    // Memanggil fungsi render yang sesuai
+    if(tab === 'orders') renderStaffOrders(); 
+    else if(tab === 'stock') renderStaffStock();
+    else if(tab === 'reports') renderStaffReports(); 
+}
+
+function renderStaffOrders() {
+    const tbody = document.getElementById('staff-order-table');
+    const msg = document.getElementById('no-orders-msg');
+    if(orders.length === 0) { tbody.innerHTML = ''; msg.classList.remove('hidden'); return; }
+    msg.classList.add('hidden');
+    tbody.innerHTML = orders.map((o, idx) => `
+        <tr class="border-b hover:bg-gray-50 text-sm">
+            <td class="p-4 font-mono font-bold">${o.id}</td>
+            <td class="p-4">${o.customer}<br><span class="text-xs text-gray-500">${o.payment}</span></td>
+            <td class="p-4 text-gray-600">${o.items}</td>
+            <td class="p-4 font-bold">Rp ${o.total.toLocaleString()}</td>
+            <td class="p-4"><span class="px-2 py-1 rounded text-xs font-bold ${o.status === 'Pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'}">${o.status}</span></td>
+            <td class="p-4">${o.status === 'Pending' ? `<button onclick="orders[${idx}].status='Selesai'; renderStaffOrders();" class="bg-terra text-white px-3 py-1 rounded text-xs">Selesai</button>` : '-'}</td>
+        </tr>
+    `).join('');
+}
+
+function renderStaffStock() {
+    const grid = document.getElementById('staff-stock-grid');
+    grid.innerHTML = products.map((p, idx) => `
+        <div class="border rounded-lg p-4 flex gap-3 items-center bg-white shadow-sm">
+            <img src="${p.image}" class="w-12 h-12 rounded object-cover">
+            <div class="flex-1">
+                <h4 class="font-bold text-gray-800 text-sm">${p.name}</h4>
+                <div class="flex gap-2 mt-1">
+                    <input type="number" id="stf-stock-${idx}" value="${p.stock}" class="w-16 border rounded text-center text-sm">
+                    <button onclick="products[${idx}].stock = parseInt(document.getElementById('stf-stock-${idx}').value); alert('Updated');" class="bg-gray-800 text-white px-2 rounded text-xs">Set</button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// FUNGSI BARU UNTUK STAFF MELIHAT DATA DAN MENGIRIM LAPORAN
+function renderStaffReports() {
+    const totalOrders = orders.filter(o => o.status === 'Selesai').length;
+    const totalSales = orders.filter(o => o.status === 'Selesai').reduce((sum, o) => sum + o.total, 0);
+
+    const infoBox = document.querySelector('#staff-view-reports .bg-blue-50 p:nth-child(2)');
+    // Menggunakan string template literal yang lebih aman untuk inject HTML
+    infoBox.innerHTML = `Total <strong>${totalOrders}</strong> pesanan telah diselesaikan. Total penjualan dari sistem: <strong>${totalSales.toLocaleString('id-ID', {style: 'currency', currency: 'IDR'})}</strong>`;
+}
+
+function submitDailyReport(e) {
+    e.preventDefault();
+    const cash = parseInt(document.getElementById('report-cash').value);
+    const notes = document.getElementById('report-notes').value;
+    
+    const totalOrders = orders.filter(o => o.status === 'Selesai').length;
+    const staffName = "Staff Kasir"; 
+    const today = new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    dailyReports.push({
+        date: today,
+        staff: staffName,
+        sales: cash,
+        orderCount: totalOrders,
+        notes: notes
+    });
+
+    alert(`Laporan Harian untuk tanggal ${today} berhasil dikirim!`);
+    e.target.reset(); // Reset form
+    
+    // Opsional: Setelah laporan dikirim, tampilkan data laporan terbaru di Admin (jika admin sedang membuka)
+    if (currentRole === 'admin' && !document.getElementById('admin-view-reports').classList.contains('hidden-section')) {
+        renderAdminReports();
+    }
+}
+
+// Initialize
+setRole('guest');
+lucide.createIcons();
+    </script>
+</body>
+</html>
